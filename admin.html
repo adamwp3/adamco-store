@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم آدمكو</title>
+<style>
+  :root{
+    --gold:#cda434; --gold-light:#e8cf7a; --gold-dim:#8a6f22;
+    --black:#0b0b0c; --black2:#141416; --black3:#1c1c1f;
+    --text:#f3ede0; --muted:#a89f8c; --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Tahoma','Segoe UI',Arial,sans-serif;background:var(--black);
+    color:var(--text);direction:rtl;line-height:1.6;min-height:100vh;
+  }
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea,select{font-family:inherit;}
+
+  header{
+    background:linear-gradient(180deg,#0d0d0e,#0a0a0b 90%);
+    border-bottom:1px solid var(--gold-dim);padding:14px 18px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  header h1{color:var(--gold-light);font-size:18px;}
+  header a{color:var(--muted);font-size:13px;}
+  #logoutBtn{
+    background:none;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:7px 14px;border-radius:8px;font-size:13px;display:none;
+  }
+
+  /* ---- login screen ---- */
+  #loginScreen{
+    max-width:360px;margin:60px auto;padding:30px 24px;
+    background:var(--black2);border:1px solid var(--gold-dim);border-radius:14px;
+  }
+  #loginScreen h2{color:var(--gold-light);margin-bottom:18px;font-size:18px;text-align:center;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-size:13px;color:var(--gold-light);margin-bottom:6px;}
+  .form-group input, .form-group textarea, .form-group select{
+    width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;
+    background:var(--black3);color:var(--text);font-size:14px;outline:none;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus{border-color:var(--gold);}
+  .btn-primary{
+    width:100%;padding:12px;background:var(--gold);color:#111;border:none;
+    border-radius:8px;font-size:14px;font-weight:700;
+  }
+  #loginError{color:#c96a6a;font-size:13px;margin-top:10px;text-align:center;display:none;}
+  #configWarning{
+    max-width:500px;margin:30px auto;padding:16px;background:#4a2b0a;color:#ffe1b0;
+    border-radius:10px;font-size:13px;border:1px solid var(--gold);display:none;
+  }
+
+  /* ---- dashboard ---- */
+  #dashboard{display:none;padding:16px;max-width:900px;margin:0 auto;}
+  .tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid #26262a;}
+  .tab-btn{
+    background:none;border:none;color:var(--muted);padding:10px 16px;font-size:14px;
+    border-bottom:2px solid transparent;
+  }
+  .tab-btn.active{color:var(--gold-light);border-bottom-color:var(--gold);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  .card{
+    background:var(--black2);border:1px solid #26262a;border-radius:12px;
+    padding:16px;margin-bottom:16px;
+  }
+  .card h3{color:var(--gold-light);font-size:15px;margin-bottom:12px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media(max-width:600px){.grid2{grid-template-columns:1fr;}}
+
+  .seed-btn{
+    background:none;border:1px dashed var(--gold-dim);color:var(--gold);
+    padding:9px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:9px 8px;text-align:right;border-bottom:1px solid #26262a;}
+  th{color:var(--gold-light);font-weight:600;}
+  td.actions{white-space:nowrap;}
+  .mini-btn{
+    background:none;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:4px 10px;border-radius:6px;font-size:12px;margin-inline-start:4px;
+  }
+  .mini-btn.danger{border-color:#7a3a3a;color:#c96a6a;}
+  .status-badge{
+    padding:3px 10px;border-radius:20px;font-size:11px;border:1px solid var(--gold-dim);color:var(--gold);
+  }
+  .order-items{color:var(--muted);font-size:12px;}
+  .empty-msg{text-align:center;color:var(--muted);padding:24px;}
+  #toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--gold);color:#111;padding:11px 20px;border-radius:24px;
+    font-size:13px;font-weight:600;z-index:500;opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  select.status-select{
+    padding:5px 8px;border-radius:6px;border:1px solid #333;background:var(--black3);color:var(--text);font-size:12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>لوحة تحكم آدمكو</h1>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <a href="index.html">↩ عرض الموقع</a>
+    <button id="logoutBtn">تسجيل خروج</button>
+  </div>
+</header>
+
+<div id="configWarning">
+  ⚠️ لم يتم ربط لوحة التحكم بقاعدة البيانات بعد. عدّل بيانات firebaseConfig في نهاية ملف admin.html (نفس البيانات المستخدمة في index.html) — راجع README.md.
+</div>
+
+<div id="loginScreen">
+  <h2>تسجيل دخول المدير</h2>
+  <div class="form-group">
+    <label>البريد الإلكتروني</label>
+    <input type="email" id="loginEmail" placeholder="admin@example.com">
+  </div>
+  <div class="form-group">
+    <label>كلمة المرور</label>
+    <input type="password" id="loginPassword" placeholder="••••••••">
+  </div>
+  <button class="btn-primary" id="loginBtn">دخول</button>
+  <div id="loginError">بيانات الدخول غير صحيحة</div>
+</div>
+
+<div id="dashboard">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="products">المنتجات</button>
+    <button class="tab-btn" data-tab="orders">الطلبات</button>
+  </div>
+
+  <!-- PRODUCTS TAB -->
+  <div class="tab-panel active" id="tab-products">
+    <button class="seed-btn" id="seedBtn">استيراد المنتجات التجريبية (مرة واحدة فقط)</button>
+
+    <div class="card">
+      <h3 id="productFormTitle">إضافة منتج جديد</h3>
+      <div class="grid2">
+        <div class="form-group"><label>اسم المنتج</label><input type="text" id="pName"></div>
+        <div class="form-group"><label>السعر (ريال)</label><input type="number" id="pPrice"></div>
+        <div class="form-group">
+          <label>القسم</label>
+          <select id="pCategory">
+            <option value="mobiles">الجوالات</option>
+            <option value="electronics">الأدوات الإلكترونية</option>
+            <option value="watches">الساعات</option>
+            <option value="electrical">الأدوات الكهربائية</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>حالة المنتج</label>
+          <select id="pStatus">
+            <option value="متوفر">متوفر</option>
+            <option value="غير متوفر">غير متوفر</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>تفاصيل المنتج</label><textarea id="pDetails" rows="2"></textarea></div>
+      <div class="form-group"><label>المواصفات (افصل بينها بفاصلة ,)</label><input type="text" id="pSpecs" placeholder="مثال: شاشة عالية الدقة, بطارية قوية"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-primary" id="saveProductBtn" style="flex:1;">إضافة المنتج</button>
+        <button class="mini-btn" id="cancelEditBtn" style="display:none;">إلغاء التعديل</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>قائمة المنتجات</h3>
+      <div id="productsTableWrap"><div class="empty-msg">جاري التحميل...</div></div>
+    </div>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div class="tab-panel" id="tab-orders">
+    <div class="card">
+      <h3>الطلبات الواردة</h3>
+      <div id="ordersTableWrap"><div class="empty-msg">جاري التحميل...</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, getDocs, addDoc, doc, updateDoc, deleteDoc,
+    onSnapshot, query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {
+    getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  /* =======================================================
+     ضع هنا نفس بيانات مشروعك في Firebase المستخدمة في index.html
+     ======================================================= */
+  const firebaseConfig = {
+    apiKey: "AIzaSyDTt0viVB0Jj0YCTxG80ou8MeF_X4vLRYw",
+    authDomain: "adamcoo-store.firebaseapp.com",
+    projectId: "adamcoo-store",
+    storageBucket: "adamcoo-store.firebasestorage.app",
+    messagingSenderId: "756508496906",
+    appId: "1:756508496906:web:c6945344a352b4e4267bf3"
+  };
+
+  const CONFIG_READY = firebaseConfig.apiKey !== "ضع_مفتاحك_هنا";
+  if(!CONFIG_READY){
+    document.getElementById("configWarning").style.display = "block";
+    document.getElementById("loginScreen").style.display = "none";
+  }
+
+  let db=null, auth=null;
+  if(CONFIG_READY){
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    auth = getAuth(app);
+  }
+
+  const CATEGORY_LABELS = {
+    mobiles:"الجوالات", electronics:"الأدوات الإلكترونية",
+    watches:"الساعات", electrical:"الأدوات الكهربائية"
+  };
+
+  const SEED_PRODUCTS = [
+    {name:"iPhone 17", category:"mobiles", price:350000, status:"متوفر", details:"أحدث إصدار من آيفون بأداء فائق وكاميرا احترافية.", specs:"شاشة عالية الدقة, بطارية تدوم طويلًا, ذاكرة تخزين كبيرة"},
+    {name:"iPhone 16", category:"mobiles", price:300000, status:"متوفر", details:"جهاز آيفون بأداء قوي وتصميم أنيق.", specs:"شاشة OLED, كاميرا مزدوجة, معالج سريع"},
+    {name:"Samsung Galaxy S26", category:"mobiles", price:320000, status:"متوفر", details:"جهاز سامسونج رائد بمواصفات عالية.", specs:"شاشة AMOLED, شحن سريع, كاميرا احترافية"},
+    {name:"Samsung Galaxy A56", category:"mobiles", price:145000, status:"متوفر", details:"جهاز سامسونج متوسط الفئة بسعر مناسب.", specs:"بطارية كبيرة, أداء جيد للاستخدام اليومي, تصميم عصري"},
+    {name:"سماعات لاسلكية", category:"electronics", price:25000, status:"متوفر", details:"سماعات بلوتوث عملية بجودة صوت ممتازة.", specs:"اتصال بلوتوث 5.0, بطارية تدوم طويلًا, مقاومة للعرق"},
+    {name:"شاحن سريع", category:"electronics", price:12000, status:"متوفر", details:"شاحن سريع متوافق مع معظم الأجهزة.", specs:"شحن سريع, كابل مرفق, آمن على البطارية"},
+    {name:"باور بانك", category:"electronics", price:20000, status:"متوفر", details:"بطارية متنقلة بسعة كبيرة لشحن جهازك أثناء التنقل.", specs:"سعة كبيرة, منفذين للشحن, تصميم خفيف"},
+    {name:"سماعة بلوتوث", category:"electronics", price:30000, status:"متوفر", details:"سماعة بلوتوث محمولة بصوت نقي وقوي.", specs:"صوت عالي الجودة, بطارية طويلة, مقاومة للماء"},
+    {name:"ساعة ذكية Pro", category:"watches", price:45000, status:"متوفر", details:"ساعة ذكية بمزايا متعددة لمتابعة صحتك ولياقتك.", specs:"قياس نبضات القلب, إشعارات ذكية, بطارية تدوم أيامًا"},
+    {name:"ساعة كلاسيكية", category:"watches", price:20000, status:"متوفر", details:"ساعة أنيقة بتصميم كلاسيكي راقٍ.", specs:"سوار جلدي, مقاومة للماء, تصميم فاخر"},
+    {name:"ساعة رياضية", category:"watches", price:28000, status:"متوفر", details:"ساعة رياضية مناسبة للتمارين والأنشطة اليومية.", specs:"مقاومة للصدمات, مؤقت وتنبيهات, سوار مطاطي"},
+    {name:"مصباح LED", category:"electrical", price:8000, status:"متوفر", details:"مصباح إضاءة موفر للطاقة بإضاءة قوية.", specs:"إضاءة LED, عمر افتراضي طويل, توفير في الاستهلاك"},
+    {name:"مشترك كهربائي", category:"electrical", price:7000, status:"متوفر", details:"مشترك كهربائي متعدد المنافذ للاستخدام المنزلي.", specs:"عدة منافذ, حماية من التيار الزائد, تصميم متين"},
+    {name:"كشاف LED", category:"electrical", price:15000, status:"متوفر", details:"كشاف إضاءة قوي مناسب للاستخدام الخارجي.", specs:"إضاءة قوية, مقاوم للماء, بطارية قابلة للشحن"}
+  ];
+
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> t.classList.remove("show"), 2200);
+  }
+
+  function fmtPrice(p){ return Number(p).toLocaleString("en-US") + " ريال"; }
+
+  /* ---------------- AUTH ---------------- */
+  if(CONFIG_READY){
+    document.getElementById("loginBtn").addEventListener("click", async ()=>{
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      document.getElementById("loginError").style.display = "none";
+      try{
+        await signInWithEmailAndPassword(auth, email, password);
+      }catch(err){
+        document.getElementById("loginError").textContent = "بيانات الدخول غير صحيحة أو الحساب غير موجود";
+        document.getElementById("loginError").style.display = "block";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", ()=> signOut(auth));
+
+    onAuthStateChanged(auth, (user)=>{
+      if(user){
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("logoutBtn").style.display = "inline-block";
+        loadProducts();
+        listenOrders();
+      } else {
+        document.getElementById("loginScreen").style.display = "block";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("logoutBtn").style.display = "none";
+      }
+    });
+  }
+
+  /* ---------------- TABS ---------------- */
+  document.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-"+btn.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  /* ---------------- SEED ---------------- */
+  document.getElementById("seedBtn").addEventListener("click", async ()=>{
+    if(!confirm("سيتم إضافة 14 منتجًا تجريبيًا إلى القائمة. هل تريد المتابعة؟")) return;
+    try{
+      for(const p of SEED_PRODUCTS){
+        await addDoc(collection(db,"products"), p);
+      }
+      showToast("تم استيراد المنتجات التجريبية");
+      loadProducts();
+    }catch(err){ showToast("حدث خطأ أثناء الاستيراد"); console.error(err); }
+  });
+
+  /* ---------------- PRODUCTS CRUD ---------------- */
+  let editingId = null;
+
+  async function loadProducts(){
+    const wrap = document.getElementById("productsTableWrap");
+    try{
+      const snap = await getDocs(collection(db,"products"));
+      const items = snap.docs.map(d=>({id:d.id, ...d.data()}));
+      if(items.length === 0){
+        wrap.innerHTML = `<div class="empty-msg">لا توجد منتجات بعد — استخدم زر الاستيراد أو أضف منتجًا جديدًا</div>`;
+        return;
+      }
+      wrap.innerHTML = `
+        <table>
+          <thead><tr><th>الاسم</th><th>القسم</th><th>السعر</th><th>الحالة</th><th></th></tr></thead>
+          <tbody>
+            ${items.map(p=>`
+              <tr>
+                <td>${p.name}</td>
+                <td>${CATEGORY_LABELS[p.category] || p.category}</td>
+                <td>${fmtPrice(p.price)}</td>
+                <td>${p.status || "متوفر"}</td>
+                <td class="actions">
+                  <button class="mini-btn" data-edit="${p.id}">تعديل</button>
+                  <button class="mini-btn danger" data-delete="${p.id}">حذف</button>
+                </td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+
+      wrap.querySelectorAll("[data-edit]").forEach(btn=>{
+        btn.addEventListener("click", ()=>{
+          const p = items.find(i=>i.id === btn.getAttribute("data-edit"));
+          startEdit(p);
+        });
+      });
+      wrap.querySelectorAll("[data-delete]").forEach(btn=>{
+        btn.addEventListener("click", async ()=>{
+          if(!confirm("هل تريد حذف هذا المنتج؟")) return;
+          await deleteDoc(doc(db,"products",btn.getAttribute("data-delete")));
+          showToast("تم حذف المنتج");
+          loadProducts();
+        });
+      });
+    }catch(err){
+      wrap.innerHTML = `<div class="empty-msg">تعذر تحميل المنتجات</div>`;
+      console.error(err);
+    }
+  }
+
+  function startEdit(p){
+    editingId = p.id;
+    document.getElementById("productFormTitle").textContent = "تعديل المنتج: " + p.name;
+    document.getElementById("pName").value = p.name;
+    document.getElementById("pPrice").value = p.price;
+    document.getElementById("pCategory").value = p.category;
+    document.getElementById("pStatus").value = p.status || "متوفر";
+    document.getElementById("pDetails").value = p.details || "";
+    document.getElementById("pSpecs").value = Array.isArray(p.specs) ? p.specs.join(", ") : (p.specs || "");
+    document.getElementById("saveProductBtn").textContent = "تحديث المنتج";
+    document.getElementById("cancelEditBtn").style.display = "inline-block";
+    window.scrollTo(0,0);
+  }
+
+  function clearForm(){
+    editingId = null;
+    document.getElementById("productFormTitle").textContent = "إضافة منتج جديد";
+    document.getElementById("pName").value = "";
+    document.getElementById("pPrice").value = "";
+    document.getElementById("pCategory").value = "mobiles";
+    document.getElementById("pStatus").value = "متوفر";
+    document.getElementById("pDetails").value = "";
+    document.getElementById("pSpecs").value = "";
+    document.getElementById("saveProductBtn").textContent = "إضافة المنتج";
+    document.getElementById("cancelEditBtn").style.display = "none";
+  }
+
+  document.getElementById("cancelEditBtn").addEventListener("click", clearForm);
+
+  document.getElementById("saveProductBtn").addEventListener("click", async ()=>{
+    const name = document.getElementById("pName").value.trim();
+    const price = Number(document.getElementById("pPrice").value);
+    const category = document.getElementById("pCategory").value;
+    const status = document.getElementById("pStatus").value;
+    const details = document.getElementById("pDetails").value.trim();
+    const specs = document.getElementById("pSpecs").value.split(",").map(s=>s.trim()).filter(Boolean);
+
+    if(!name || !price){ showToast("الرجاء إدخال اسم المنتج والسعر"); return; }
+
+    const data = { name, price, category, status, details, specs };
+
+    try{
+      if(editingId){
+        await updateDoc(doc(db,"products",editingId), data);
+        showToast("تم تحديث المنتج");
+      } else {
+        await addDoc(collection(db,"products"), data);
+        showToast("تمت إضافة المنتج");
+      }
+      clearForm();
+      loadProducts();
+    }catch(err){ showToast("حدث خطأ، حاول مجددًا"); console.error(err); }
+  });
+
+  /* ---------------- ORDERS ---------------- */
+  function listenOrders(){
+    const wrap = document.getElementById("ordersTableWrap");
+    try{
+      const q = query(collection(db,"orders"), orderBy("createdAt","desc"));
+      onSnapshot(q, (snap)=>{
+        if(snap.empty){
+          wrap.innerHTML = `<div class="empty-msg">لا توجد طلبات بعد</div>`;
+          return;
+        }
+        wrap.innerHTML = `
+          <table>
+            <thead><tr><th>رقم الطلب</th><th>العميل</th><th>المنتجات</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th></tr></thead>
+            <tbody>
+              ${snap.docs.map(d=>{
+                const o = d.data();
+                const itemsText = (o.items||[]).map(i=>`${i.name} ×${i.qty}`).join("، ");
+                return `
+                  <tr>
+                    <td>${o.orderNumber || d.id}</td>
+                    <td>${o.customerName || ""}<br><span class="order-items">${o.phone || ""}</span></td>
+                    <td class="order-items">${itemsText}</td>
+                    <td>${fmtPrice(o.total || 0)}</td>
+                    <td>${o.paymentMethod || ""}</td>
+                    <td>
+                      <select class="status-select" data-order="${d.id}">
+                        <option value="قيد المعالجة" ${o.status==="قيد المعالجة"?"selected":""}>قيد المعالجة</option>
+                        <option value="تم التنفيذ" ${o.status==="تم التنفيذ"?"selected":""}>تم التنفيذ</option>
+                        <option value="ملغي" ${o.status==="ملغي"?"selected":""}>ملغي</option>
+                      </select>
+                    </td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
+
+        wrap.querySelectorAll(".status-select").forEach(sel=>{
+          sel.addEventListener("change", async ()=>{
+            await updateDoc(doc(db,"orders",sel.getAttribute("data-order")), { status: sel.value });
+            showToast("تم تحديث حالة الطلب");
+          });
+        });
+      });
+    }catch(err){
+      wrap.innerHTML = `<div class="empty-msg">تعذر تحميل الطلبات</div>`;
+      console.error(err);
+    }
+  }
+</script>
+</body>
+</html>

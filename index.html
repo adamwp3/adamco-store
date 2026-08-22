@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آدمكو | موبايلات وصيانة هواتف</title>
+<style>
+  :root{
+    --gold:#cda434;
+    --gold-light:#e8cf7a;
+    --gold-dim:#8a6f22;
+    --black:#0b0b0c;
+    --black2:#141416;
+    --black3:#1c1c1f;
+    --text:#f3ede0;
+    --muted:#a89f8c;
+    --radius:10px;
+    --shadow:0 8px 24px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Tahoma','Segoe UI',Arial,sans-serif;
+    background:var(--black);
+    color:var(--text);
+    direction:rtl;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  img{max-width:100%;display:block;}
+
+  #configBanner{
+    display:none;background:#4a2b0a;color:#ffe1b0;padding:10px 16px;
+    font-size:13px;text-align:center;border-bottom:1px solid var(--gold);
+  }
+  #configBanner a{color:var(--gold-light);text-decoration:underline;}
+
+  header.site-header{
+    position:sticky;top:0;z-index:200;
+    background:linear-gradient(180deg,#0d0d0e,#0a0a0b 90%);
+    border-bottom:1px solid var(--gold-dim);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;
+  }
+  .icon-btn{
+    background:none;border:1px solid transparent;color:var(--gold);
+    font-size:22px;width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .2s;
+  }
+  .icon-btn:hover{background:rgba(205,164,52,.12);}
+  .brand-btn{
+    background:none;border:none;color:var(--gold-light);
+    font-size:20px;font-weight:700;letter-spacing:1px;
+    padding:6px 10px;
+  }
+  .logo-slot{
+    width:40px;height:40px;border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--gold);font-size:11px;font-weight:700;
+    background:radial-gradient(circle at 30% 30%,#242018,#0c0c0d);
+  }
+  .header-actions{display:flex;align-items:center;gap:8px;}
+  .cart-count{
+    position:absolute;top:-4px;left:-4px;
+    background:var(--gold);color:#111;
+    font-size:11px;font-weight:700;
+    width:18px;height:18px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .cart-wrap{position:relative;}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);
+    z-index:300;opacity:0;pointer-events:none;transition:opacity .25s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .side-menu{
+    position:fixed;top:0;right:-280px;width:260px;height:100%;
+    background:var(--black2);border-left:1px solid var(--gold-dim);
+    z-index:301;transition:right .3s ease;
+    padding:20px 0;display:flex;flex-direction:column;
+  }
+  .side-menu.open{right:0;}
+  .side-menu-header{
+    padding:0 20px 16px;border-bottom:1px solid #2a2a2d;
+    margin-bottom:10px;color:var(--gold-light);font-weight:700;font-size:18px;
+  }
+  .side-menu a, .side-menu button.menu-link{
+    display:block;width:100%;text-align:right;background:none;border:none;
+    color:var(--text);padding:14px 20px;font-size:15px;
+    border-bottom:1px solid #232326;transition:background .15s,color .15s;
+  }
+  .side-menu a:hover, .side-menu button.menu-link:hover{
+    background:rgba(205,164,52,.08);color:var(--gold-light);
+  }
+
+  .search-bar{
+    padding:12px 16px;background:var(--black);
+    border-bottom:1px solid #202022;
+  }
+  .search-bar input{
+    width:100%;padding:11px 14px;border-radius:24px;
+    border:1px solid #333;background:var(--black3);color:var(--text);
+    font-size:14px;outline:none;
+  }
+  .search-bar input:focus{border-color:var(--gold);}
+  #searchResults{margin-top:10px;}
+
+  .slider{
+    position:relative;overflow:hidden;height:190px;
+    margin:14px 16px;border-radius:14px;border:1px solid var(--gold-dim);
+    box-shadow:var(--shadow);
+  }
+  .slides{display:flex;height:100%;transition:transform .5s ease;}
+  .slide{
+    min-width:100%;height:100%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;
+    background:linear-gradient(135deg,#1a1712,#0c0c0d 70%);
+    padding:16px;
+  }
+  .slide h3{color:var(--gold-light);font-size:22px;margin-bottom:6px;}
+  .slide p{color:var(--muted);font-size:14px;}
+  .slide-badge{
+    display:inline-block;margin-top:10px;padding:5px 16px;
+    border:1px solid var(--gold);border-radius:20px;color:var(--gold);
+    font-size:12px;letter-spacing:1px;
+  }
+  .slider-arrow{
+    position:absolute;top:50%;transform:translateY(-50%);
+    background:rgba(0,0,0,.5);border:1px solid var(--gold-dim);
+    color:var(--gold);width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;z-index:5;
+  }
+  .slider-arrow.next{left:8px;}
+  .slider-arrow.prev{right:8px;}
+  .slider-dots{
+    position:absolute;bottom:10px;left:0;right:0;
+    display:flex;justify-content:center;gap:6px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#555;transition:background .2s;}
+  .dot.active{background:var(--gold);}
+
+  .section-block{padding:18px 16px 4px;}
+  .section-title{
+    display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  }
+  .section-title h2{font-size:18px;color:var(--gold-light);font-weight:700;}
+  .section-title::after{
+    content:"";flex:1;height:1px;background:linear-gradient(to left,var(--gold-dim),transparent);
+  }
+  .products-row{
+    display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;
+    scrollbar-width:thin;
+  }
+  .products-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:12px;
+  }
+  .see-more{
+    display:block;text-align:center;color:var(--gold);
+    font-size:14px;padding:12px 0 20px;font-weight:600;
+  }
+  .see-more:hover{color:var(--gold-light);}
+
+  .product-card{
+    min-width:150px;max-width:170px;background:var(--black2);
+    border:1px solid #2a2a2d;border-radius:var(--radius);
+    overflow:hidden;flex-shrink:0;transition:transform .15s,border-color .15s;
+  }
+  .product-card:hover{transform:translateY(-3px);border-color:var(--gold-dim);}
+  .product-thumb{
+    height:110px;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 30%,#231f16,#0e0e0f 75%);
+    border-bottom:1px solid var(--gold-dim);
+    font-size:38px;color:var(--gold);
+  }
+  .product-info{padding:10px;}
+  .product-info h4{font-size:13px;font-weight:600;margin-bottom:4px;min-height:34px;}
+  .product-price{color:var(--gold-light);font-size:13px;font-weight:700;margin-bottom:6px;}
+  .product-status{font-size:11px;color:#7fbf7f;margin-bottom:8px;}
+  .btn-detail{
+    width:100%;padding:7px;border-radius:6px;border:1px solid var(--gold);
+    background:none;color:var(--gold);font-size:12px;font-weight:600;
+    transition:background .15s,color .15s;
+  }
+  .btn-detail:hover{background:var(--gold);color:#111;}
+
+  .category-view{display:none;padding:16px;}
+  .category-view.active{display:block;}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;color:var(--gold);
+    margin-bottom:14px;font-size:14px;font-weight:600;
+  }
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .product-detail{max-width:480px;margin:0 auto;padding:16px;}
+  .pd-image{
+    height:220px;border-radius:14px;border:1px solid var(--gold-dim);
+    background:radial-gradient(circle at 50% 30%,#241f15,#0d0d0e 75%);
+    display:flex;align-items:center;justify-content:center;
+    font-size:76px;color:var(--gold);margin-bottom:16px;
+  }
+  .pd-name{font-size:20px;font-weight:700;color:var(--gold-light);margin-bottom:6px;}
+  .pd-price{font-size:18px;color:var(--gold);font-weight:700;margin-bottom:12px;}
+  .pd-actions{display:flex;gap:10px;margin-bottom:18px;}
+  .pd-actions button{
+    flex:1;padding:9px 6px;font-size:13px;font-weight:600;border-radius:8px;
+    border:1px solid var(--gold);
+  }
+  .btn-add-cart{background:var(--gold);color:#111;}
+  .btn-whatsapp{background:none;color:var(--gold);}
+  .pd-block{
+    background:var(--black2);border:1px solid #26262a;border-radius:10px;
+    padding:12px 14px;margin-bottom:10px;
+  }
+  .pd-block h5{color:var(--gold-light);font-size:13px;margin-bottom:6px;}
+  .pd-block p, .pd-block li{color:var(--muted);font-size:13px;}
+  .pd-block ul{padding-inline-start:18px;}
+
+  .cart-view{padding:16px;max-width:520px;margin:0 auto;}
+  .cart-item{
+    display:flex;align-items:center;gap:10px;
+    background:var(--black2);border:1px solid #26262a;border-radius:10px;
+    padding:10px;margin-bottom:10px;
+  }
+  .cart-thumb{
+    width:52px;height:52px;border-radius:8px;flex-shrink:0;
+    background:radial-gradient(circle at 50% 30%,#241f15,#0d0d0e 75%);
+    display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px;
+  }
+  .cart-item-info{flex:1;min-width:0;}
+  .cart-item-info h4{font-size:13px;margin-bottom:3px;}
+  .cart-item-info .price{font-size:12px;color:var(--gold-light);}
+  .qty-control{display:flex;align-items:center;gap:8px;}
+  .qty-btn{
+    width:26px;height:26px;border-radius:6px;border:1px solid var(--gold-dim);
+    background:none;color:var(--gold);font-size:15px;display:flex;align-items:center;justify-content:center;
+  }
+  .qty-val{min-width:18px;text-align:center;font-size:13px;}
+  .remove-btn{color:#c96a6a;font-size:12px;border:none;background:none;margin-inline-start:6px;}
+  .cart-total{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 4px;font-size:16px;font-weight:700;color:var(--gold-light);
+    border-top:1px dashed var(--gold-dim);margin-top:6px;
+  }
+  .checkout-btn{
+    width:100%;padding:13px;background:var(--gold);color:#111;
+    border:none;border-radius:10px;font-size:15px;font-weight:700;margin-top:10px;
+  }
+  .empty-msg{text-align:center;color:var(--muted);padding:40px 10px;}
+
+  .checkout-view{padding:16px;max-width:520px;margin:0 auto;}
+  .form-group{margin-bottom:14px;}
+  .form-group label{display:block;font-size:13px;color:var(--gold-light);margin-bottom:6px;}
+  .form-group input, .form-group textarea{
+    width:100%;padding:10px 12px;border-radius:8px;border:1px solid #333;
+    background:var(--black3);color:var(--text);font-size:14px;outline:none;
+  }
+  .form-group input:focus, .form-group textarea:focus{border-color:var(--gold);}
+  .pay-options{display:flex;flex-direction:column;gap:10px;}
+  .pay-option{
+    display:flex;align-items:center;gap:10px;padding:12px;
+    border:1px solid #2a2a2d;border-radius:10px;background:var(--black2);
+    cursor:pointer;
+  }
+  .pay-option.selected{border-color:var(--gold);background:rgba(205,164,52,.08);}
+  .pay-option input{accent-color:var(--gold);}
+  .pay-option .pay-label{font-size:14px;font-weight:600;}
+  .pay-option .pay-note{font-size:11px;color:var(--muted);display:block;margin-top:2px;}
+  .summary-box{
+    background:var(--black2);border:1px solid #26262a;border-radius:10px;
+    padding:14px;margin-top:16px;font-size:13px;
+  }
+  .summary-box h4{color:var(--gold-light);margin-bottom:10px;font-size:14px;}
+  .summary-row{display:flex;justify-content:space-between;margin-bottom:6px;color:var(--muted);}
+  .summary-row span:last-child{color:var(--text);}
+  .confirm-btn{
+    width:100%;padding:13px;background:var(--gold);color:#111;
+    border:none;border-radius:10px;font-size:15px;font-weight:700;margin-top:16px;
+  }
+  .field-error{color:#c96a6a;font-size:12px;margin-top:4px;display:none;}
+
+  footer.site-footer{
+    margin-top:30px;padding:26px 16px 30px;text-align:center;
+    background:var(--black2);border-top:1px solid var(--gold-dim);
+  }
+  footer.site-footer h3{color:var(--gold-light);font-size:16px;margin-bottom:8px;}
+  footer.site-footer p{color:var(--muted);font-size:13px;margin-bottom:4px;}
+  .wa-icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;border:1px solid var(--gold);
+    color:var(--gold);font-size:20px;margin-top:12px;
+  }
+  .admin-link{
+    display:inline-block;margin-top:14px;font-size:11px;color:#5a5548;
+  }
+
+  #toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--gold);color:#111;padding:11px 20px;border-radius:24px;
+    font-size:13px;font-weight:600;z-index:500;opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;box-shadow:var(--shadow);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .loading-msg{text-align:center;color:var(--muted);padding:24px;font-size:13px;}
+
+  @media(min-width:760px){
+    .product-detail{padding:30px;}
+    .products-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
+  }
+</style>
+</head>
+<body>
+
+<div id="configBanner">
+  ⚠️ لم يتم ربط الموقع بقاعدة البيانات بعد. افتح ملف index.html وعدّل بيانات firebaseConfig في نهاية الملف — راجع README.md للتعليمات.
+</div>
+
+<header class="site-header">
+  <button class="icon-btn" id="menuBtn" aria-label="القائمة">☰</button>
+  <button class="brand-btn" id="brandBtn">آدمكو</button>
+  <div class="header-actions">
+    <div class="cart-wrap">
+      <button class="icon-btn" id="cartBtn" aria-label="السلة">🛒</button>
+      <span class="cart-count" id="cartCount" style="display:none;">0</span>
+    </div>
+    <div class="logo-slot" id="logoSlot">شعار</div>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<nav class="side-menu" id="sideMenu">
+  <div class="side-menu-header">آدمكو</div>
+  <button class="menu-link" data-nav="home">الرئيسية</button>
+  <button class="menu-link" data-nav="mobiles">الجوالات</button>
+  <button class="menu-link" data-nav="electronics">الأدوات الإلكترونية</button>
+  <button class="menu-link" data-nav="watches">الساعات</button>
+  <button class="menu-link" data-nav="electrical">الأدوات الكهربائية</button>
+  <button class="menu-link" data-nav="maintenance">صيانة الهواتف</button>
+  <button class="menu-link" data-nav="offers">العروض</button>
+  <button class="menu-link" data-nav="cart">السلة</button>
+  <button class="menu-link" data-nav="contact">تواصل معنا</button>
+</nav>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="ابحث عن منتج... مثال: آيفون، سامسونج، ساعة">
+  <div id="searchResults"></div>
+</div>
+
+<main>
+
+  <section class="view active" id="view-home">
+
+    <div class="slider">
+      <div class="slides" id="slides">
+        <div class="slide"><h3>خصم 50%</h3><p>على جميع الجوالات</p><span class="slide-badge">عرض محدود</span></div>
+        <div class="slide"><h3>خصومات تصل إلى 50%</h3><p>على الأدوات الإلكترونية</p><span class="slide-badge">عرض محدود</span></div>
+        <div class="slide"><h3>خصم 50%</h3><p>على الساعات</p><span class="slide-badge">عرض محدود</span></div>
+      </div>
+      <button class="slider-arrow prev" id="prevArrow">‹</button>
+      <button class="slider-arrow next" id="nextArrow">›</button>
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
+
+    <div id="homeLoading" class="loading-msg">جاري تحميل المنتجات...</div>
+
+    <div id="homeSections" style="display:none;">
+      <div class="section-block">
+        <div class="section-title"><h2>الجوالات</h2></div>
+        <div class="products-row" id="row-mobiles"></div>
+        <a class="see-more" data-nav="mobiles">عرض المزيد ←</a>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title"><h2>الأدوات الإلكترونية</h2></div>
+        <div class="products-row" id="row-electronics"></div>
+        <a class="see-more" data-nav="electronics">عرض المزيد ←</a>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title"><h2>الساعات</h2></div>
+        <div class="products-row" id="row-watches"></div>
+        <a class="see-more" data-nav="watches">عرض المزيد ←</a>
+      </div>
+
+      <div class="section-block">
+        <div class="section-title"><h2>الأدوات الكهربائية</h2></div>
+        <div class="products-row" id="row-electrical"></div>
+        <a class="see-more" data-nav="electrical">عرض المزيد ←</a>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="view" id="view-category">
+    <div style="padding:16px;">
+      <a class="back-link" data-nav="home">→ الرئيسية</a>
+      <div class="section-title"><h2 id="categoryTitle"></h2></div>
+      <div class="products-grid" id="categoryGrid"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-maintenance">
+    <div style="padding:16px;">
+      <a class="back-link" data-nav="home">→ الرئيسية</a>
+      <div class="section-title"><h2>صيانة الهواتف</h2></div>
+      <div class="pd-block">
+        <h5>خدمات الصيانة المتوفرة</h5>
+        <ul>
+          <li>تغيير الشاشات لجميع الأنواع</li>
+          <li>تغيير البطاريات</li>
+          <li>صيانة الأعطال الفنية والبرمجية</li>
+          <li>إصلاح أعطال الشحن والمنافذ</li>
+          <li>فحص مجاني قبل الصيانة</li>
+        </ul>
+      </div>
+      <div class="pd-block">
+        <h5>للاستفسار عن الصيانة</h5>
+        <p>تواصل معنا مباشرة عبر واتساب على 777355996</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-offers">
+    <div style="padding:16px;">
+      <a class="back-link" data-nav="home">→ الرئيسية</a>
+      <div class="section-title"><h2>العروض</h2></div>
+      <div class="pd-block"><h5>خصم 50% على الجوالات</h5><p>عرض ساري لفترة محدودة</p></div>
+      <div class="pd-block"><h5>خصومات تصل إلى 50% على الأدوات الإلكترونية</h5><p>عرض ساري لفترة محدودة</p></div>
+      <div class="pd-block"><h5>خصم 50% على الساعات</h5><p>عرض ساري لفترة محدودة</p></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-contact">
+    <div style="padding:16px;">
+      <a class="back-link" data-nav="home">→ الرئيسية</a>
+      <div class="section-title"><h2>تواصل معنا</h2></div>
+      <div class="pd-block">
+        <h5>محل آدمكو للموبايلات وصيانة الهواتف</h5>
+        <p>صنعاء - حي القادسية</p>
+        <p>هاتف: 777355996</p>
+        <p>واتساب: +967777355996</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-product">
+    <div class="product-detail">
+      <a class="back-link" id="pdBack">→ رجوع</a>
+      <div class="pd-image" id="pdImage"></div>
+      <div class="pd-name" id="pdName"></div>
+      <div class="pd-price" id="pdPrice"></div>
+      <div class="pd-actions">
+        <button class="btn-add-cart" id="pdAddCart">إضافة للسلة</button>
+        <button class="btn-whatsapp" id="pdWhatsapp">طلب عبر واتساب</button>
+      </div>
+      <div class="pd-block">
+        <h5>تفاصيل المنتج</h5>
+        <p id="pdDetails"></p>
+      </div>
+      <div class="pd-block">
+        <h5>المواصفات</h5>
+        <ul id="pdSpecs"></ul>
+      </div>
+      <div class="pd-block">
+        <h5>حالة المنتج</h5>
+        <p id="pdStatus"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-cart">
+    <div class="cart-view">
+      <a class="back-link" data-nav="home">→ الرئيسية</a>
+      <div class="section-title"><h2>السلة</h2></div>
+      <div id="cartItems"></div>
+      <div id="cartEmpty" class="empty-msg" style="display:none;">السلة فارغة حاليًا</div>
+      <div id="cartSummary" style="display:none;">
+        <div class="cart-total"><span>الإجمالي</span><span id="cartTotal">0 ريال</span></div>
+        <button class="checkout-btn" id="goCheckout">إتمام الطلب والدفع</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-checkout">
+    <div class="checkout-view">
+      <a class="back-link" data-nav="cart">→ السلة</a>
+      <div class="section-title"><h2>إتمام الطلب</h2></div>
+
+      <div class="pd-block">
+        <h5>بيانات العميل</h5>
+        <div class="form-group">
+          <label>اسم العميل</label>
+          <input type="text" id="custName" placeholder="اكتب اسمك الكامل">
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="custPhone" placeholder="مثال: 7XXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>العنوان / المنطقة</label>
+          <input type="text" id="custAddress" placeholder="مثال: صنعاء - حي القادسية">
+        </div>
+        <div class="form-group">
+          <label>ملاحظات إضافية</label>
+          <textarea id="custNotes" rows="3" placeholder="اختياري"></textarea>
+        </div>
+      </div>
+
+      <div class="pd-block">
+        <h5>طريقة الدفع</h5>
+        <div class="pay-options" id="payOptions">
+          <label class="pay-option" data-value="جيب">
+            <input type="radio" name="pay" value="جيب">
+            <span><span class="pay-label">محفظة جيب</span>
+              <span class="pay-note">رقم المحفظة: 0000000000 (سيتم استبداله بالرقم الحقيقي لاحقًا)</span></span>
+          </label>
+          <label class="pay-option" data-value="فلوسك">
+            <input type="radio" name="pay" value="فلوسك">
+            <span><span class="pay-label">محفظة فلوسك</span>
+              <span class="pay-note">رقم المحفظة: 0000000000 (سيتم استبداله بالرقم الحقيقي لاحقًا)</span></span>
+          </label>
+          <label class="pay-option" data-value="الدفع الإلكتروني">
+            <input type="radio" name="pay" value="الدفع الإلكتروني">
+            <span><span class="pay-label">الدفع الإلكتروني</span>
+              <span class="pay-note">بوابة الدفع الإلكتروني — جاهزة للربط لاحقًا</span></span>
+          </label>
+          <label class="pay-option" data-value="الدفع عند الاستلام">
+            <input type="radio" name="pay" value="الدفع عند الاستلام">
+            <span><span class="pay-label">الدفع عند الاستلام</span>
+              <span class="pay-note">ادفع نقدًا عند استلام الطلب</span></span>
+          </label>
+        </div>
+        <div class="field-error" id="payError">الرجاء اختيار طريقة دفع</div>
+      </div>
+
+      <div class="summary-box" id="orderSummary"></div>
+
+      <button class="confirm-btn" id="confirmOrder">تأكيد الطلب</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <h3>محل آدمكو للموبايلات وصيانة الهواتف</h3>
+  <p>صنعاء - حي القادسية</p>
+  <p>777355996</p>
+  <a href="https://wa.me/967777355996" target="_blank" class="wa-icon" aria-label="واتساب">✆</a>
+  <br>
+  <a href="admin.html" class="admin-link">لوحة التحكم</a>
+</footer>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, getDocs, addDoc, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  /* =======================================================
+     ضع هنا بيانات مشروعك في Firebase (راجع README.md)
+     ======================================================= */
+  const firebaseConfig = {
+    apiKey: "AIzaSyDTt0viVB0Jj0YCTxG80ou8MeF_X4vLRYw",
+    authDomain: "adamcoo-store.firebaseapp.com",
+    projectId: "adamcoo-store",
+    storageBucket: "adamcoo-store.firebasestorage.app",
+    messagingSenderId: "756508496906",
+    appId: "1:756508496906:web:c6945344a352b4e4267bf3"
+  };
+
+  const CONFIG_READY = firebaseConfig.apiKey !== "ضع_مفتاحك_هنا";
+  if(!CONFIG_READY){
+    document.getElementById("configBanner").style.display = "block";
+  }
+
+  let db = null;
+  if(CONFIG_READY){
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+  }
+
+  const STORE_NAME = "محل آدمكو للموبايلات وصيانة الهواتف";
+  const WHATSAPP_NUMBER = "967777355996";
+  const CART_KEY = "adamco_cart";
+
+  const ICONS = { mobiles:"📱", electronics:"🎧", watches:"⌚", electrical:"💡" };
+  const CATEGORY_LABELS = {
+    mobiles:"الجوالات", electronics:"الأدوات الإلكترونية",
+    watches:"الساعات", electrical:"الأدوات الكهربائية"
+  };
+
+  let products = []; // loaded from Firestore
+
+  function fmtPrice(p){ return Number(p).toLocaleString("en-US") + " ريال"; }
+  function findProduct(id){ return products.find(p => p.id === id); }
+
+  /* ---------------- LOAD PRODUCTS FROM FIRESTORE ---------------- */
+  async function loadProducts(){
+    if(!CONFIG_READY){
+      document.getElementById("homeLoading").textContent = "لم يتم ربط قاعدة البيانات بعد. راجع README.md";
+      return;
+    }
+    try{
+      const snap = await getDocs(collection(db, "products"));
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById("homeLoading").style.display = "none";
+      document.getElementById("homeSections").style.display = "block";
+      renderHomeRows();
+    }catch(err){
+      document.getElementById("homeLoading").textContent = "تعذر تحميل المنتجات. تحقق من إعدادات Firebase.";
+      console.error(err);
+    }
+  }
+
+  /* ---------------- CART ---------------- */
+  function getCart(){
+    try{ const raw = localStorage.getItem(CART_KEY); return raw ? JSON.parse(raw) : []; }
+    catch(e){ return []; }
+  }
+  function saveCart(cart){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); renderCartCount(); }
+  function addToCart(id, qty){
+    qty = qty || 1;
+    const cart = getCart();
+    const existing = cart.find(i => i.id === id);
+    if(existing){ existing.qty += qty; } else { cart.push({id, qty}); }
+    saveCart(cart);
+    showToast("تمت الإضافة إلى السلة");
+  }
+  function updateQty(id, delta){
+    const cart = getCart();
+    const item = cart.find(i => i.id === id);
+    if(!item) return;
+    item.qty += delta;
+    if(item.qty <= 0){ cart.splice(cart.indexOf(item),1); }
+    saveCart(cart); renderCartView();
+  }
+  function removeFromCart(id){
+    let cart = getCart().filter(i => i.id !== id);
+    saveCart(cart); renderCartView();
+  }
+  function cartTotalCount(){ return getCart().reduce((s,i)=>s+i.qty,0); }
+  function cartTotalPrice(){
+    return getCart().reduce((s,i)=>{ const p = findProduct(i.id); return s + (p ? p.price*i.qty : 0); },0);
+  }
+  function renderCartCount(){
+    const count = cartTotalCount();
+    const el = document.getElementById("cartCount");
+    if(count > 0){ el.style.display = "flex"; el.textContent = count; }
+    else{ el.style.display = "none"; }
+  }
+
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> t.classList.remove("show"), 2200);
+  }
+
+  function productCardHTML(p){
+    return `
+      <div class="product-card" data-id="${p.id}">
+        <div class="product-thumb">${ICONS[p.category] || "📦"}</div>
+        <div class="product-info">
+          <h4>${p.name}</h4>
+          <div class="product-price">${fmtPrice(p.price)}</div>
+          <div class="product-status">${p.status || "متوفر"}</div>
+          <button class="btn-detail" data-detail="${p.id}">عرض التفاصيل</button>
+        </div>
+      </div>`;
+  }
+
+  function renderHomeRows(){
+    ["mobiles","electronics","watches","electrical"].forEach(cat=>{
+      const row = document.getElementById("row-"+cat);
+      const items = products.filter(p=>p.category===cat).slice(0,3);
+      row.innerHTML = items.map(productCardHTML).join("") || `<div class="empty-msg">لا توجد منتجات بعد</div>`;
+    });
+  }
+  function renderCategoryView(cat){
+    document.getElementById("categoryTitle").textContent = CATEGORY_LABELS[cat];
+    const grid = document.getElementById("categoryGrid");
+    const items = products.filter(p=>p.category===cat);
+    grid.innerHTML = items.map(productCardHTML).join("") || `<div class="empty-msg">لا توجد منتجات بعد</div>`;
+  }
+
+  let currentCategory = null;
+  let currentProductId = null;
+
+  function showView(name){
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById("view-"+name).classList.add("active");
+    window.scrollTo(0,0);
+    closeMenu();
+  }
+  function navigate(target){
+    if(["mobiles","electronics","watches","electrical"].includes(target)){
+      currentCategory = target; renderCategoryView(target); showView("category");
+    } else if(target === "home"){ showView("home"); }
+    else if(target === "cart"){ renderCartView(); showView("cart"); }
+    else if(target === "offers"){ showView("offers"); }
+    else if(target === "contact"){ showView("contact"); }
+    else if(target === "maintenance"){ showView("maintenance"); }
+  }
+  function openProduct(id){
+    const p = findProduct(id);
+    if(!p) return;
+    currentProductId = id;
+    document.getElementById("pdImage").textContent = ICONS[p.category] || "📦";
+    document.getElementById("pdName").textContent = p.name;
+    document.getElementById("pdPrice").textContent = fmtPrice(p.price);
+    document.getElementById("pdDetails").textContent = p.details || "";
+    document.getElementById("pdStatus").textContent = p.status || "متوفر";
+    const specsList = document.getElementById("pdSpecs");
+    const specsArr = Array.isArray(p.specs) ? p.specs : (p.specs ? String(p.specs).split(",") : []);
+    specsList.innerHTML = specsArr.map(s=>`<li>${s.trim()}</li>`).join("");
+    showView("product");
+  }
+
+  function renderCartView(){
+    const cart = getCart();
+    const wrap = document.getElementById("cartItems");
+    const emptyMsg = document.getElementById("cartEmpty");
+    const summary = document.getElementById("cartSummary");
+    if(cart.length === 0){
+      wrap.innerHTML = ""; emptyMsg.style.display = "block"; summary.style.display = "none"; return;
+    }
+    emptyMsg.style.display = "none"; summary.style.display = "block";
+    wrap.innerHTML = cart.map(item=>{
+      const p = findProduct(item.id);
+      if(!p) return "";
+      return `
+        <div class="cart-item" data-id="${p.id}">
+          <div class="cart-thumb">${ICONS[p.category] || "📦"}</div>
+          <div class="cart-item-info"><h4>${p.name}</h4><div class="price">${fmtPrice(p.price)}</div></div>
+          <div class="qty-control">
+            <button class="qty-btn" data-qty-minus="${p.id}">−</button>
+            <span class="qty-val">${item.qty}</span>
+            <button class="qty-btn" data-qty-plus="${p.id}">+</button>
+          </div>
+          <button class="remove-btn" data-remove="${p.id}">حذف</button>
+        </div>`;
+    }).join("");
+    document.getElementById("cartTotal").textContent = fmtPrice(cartTotalPrice());
+  }
+
+  let selectedPayment = null;
+  function renderOrderSummary(){
+    const cart = getCart();
+    const name = document.getElementById("custName").value.trim() || "—";
+    const phone = document.getElementById("custPhone").value.trim() || "—";
+    const address = document.getElementById("custAddress").value.trim() || "—";
+    const notes = document.getElementById("custNotes").value.trim() || "—";
+    const pay = selectedPayment || "—";
+    const linesHTML = cart.map(item=>{
+      const p = findProduct(item.id);
+      if(!p) return "";
+      return `<div class="summary-row"><span>${p.name} × ${item.qty}</span><span>${fmtPrice(p.price*item.qty)}</span></div>`;
+    }).join("");
+    document.getElementById("orderSummary").innerHTML = `
+      <h4>ملخص الطلب</h4>
+      <div class="summary-row"><span>اسم العميل</span><span>${name}</span></div>
+      <div class="summary-row"><span>رقم الهاتف</span><span>${phone}</span></div>
+      <div class="summary-row"><span>العنوان</span><span>${address}</span></div>
+      <div class="summary-row"><span>طريقة الدفع</span><span>${pay}</span></div>
+      ${linesHTML}
+      <div class="summary-row"><span>ملاحظات</span><span>${notes}</span></div>
+      <div class="summary-row" style="border-top:1px dashed var(--gold-dim);padding-top:8px;margin-top:6px;">
+        <span>الإجمالي</span><span>${fmtPrice(cartTotalPrice())}</span>
+      </div>`;
+  }
+  function generateOrderNumber(){ return "AD-" + Math.floor(100000 + Math.random()*900000); }
+
+  async function submitOrder(orderNo){
+    const cart = getCart();
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+    const notes = document.getElementById("custNotes").value.trim();
+    const items = cart.map(item=>{
+      const p = findProduct(item.id);
+      return p ? { productId: p.id, name: p.name, price: p.price, qty: item.qty } : null;
+    }).filter(Boolean);
+
+    if(CONFIG_READY){
+      try{
+        await addDoc(collection(db,"orders"), {
+          orderNumber: orderNo,
+          customerName: name,
+          phone, address, notes,
+          paymentMethod: selectedPayment,
+          items,
+          total: cartTotalPrice(),
+          status: "قيد المعالجة",
+          createdAt: serverTimestamp()
+        });
+      }catch(err){ console.error("تعذر حفظ الطلب في قاعدة البيانات:", err); }
+    }
+  }
+
+  function buildWhatsappOrderMessage(orderNo){
+    const cart = getCart();
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+    const notes = document.getElementById("custNotes").value.trim() || "لا يوجد";
+    const productLines = cart.map(item=>{
+      const p = findProduct(item.id);
+      return p ? `- ${p.name} × ${item.qty}` : "";
+    }).filter(Boolean).join("\n");
+    return `طلب جديد من موقع آدمكو
+
+رقم الطلب: ${orderNo}
+
+اسم العميل: ${name}
+رقم الهاتف: ${phone}
+العنوان: ${address}
+
+طريقة الدفع: ${selectedPayment}
+
+المنتجات:
+${productLines}
+
+الإجمالي: ${fmtPrice(cartTotalPrice())}
+
+ملاحظات: ${notes}`;
+  }
+  function buildWhatsappProductMessage(p){
+    return `اسم المنتج: ${p.name}\nالسعر: ${fmtPrice(p.price)}\nالكمية: 1\nالمتجر: ${STORE_NAME}`;
+  }
+  function openWhatsapp(message){
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+  }
+
+  function renderSearch(query){
+    const box = document.getElementById("searchResults");
+    if(!query){ box.innerHTML = ""; return; }
+    const q = query.trim().toLowerCase();
+    const results = products.filter(p=> p.name.toLowerCase().includes(q));
+    if(results.length === 0){
+      box.innerHTML = `<div class="empty-msg" style="padding:16px 0;">لا توجد نتائج مطابقة</div>`; return;
+    }
+    box.innerHTML = `<div class="products-grid">${results.map(productCardHTML).join("")}</div>`;
+  }
+
+  let slideIndex = 0;
+  const totalSlides = 3;
+  function renderDots(){
+    const dotsWrap = document.getElementById("sliderDots");
+    dotsWrap.innerHTML = "";
+    for(let i=0;i<totalSlides;i++){
+      const d = document.createElement("span");
+      d.className = "dot" + (i===slideIndex ? " active" : "");
+      dotsWrap.appendChild(d);
+    }
+  }
+  function goToSlide(i){
+    slideIndex = (i + totalSlides) % totalSlides;
+    document.getElementById("slides").style.transform = `translateX(${slideIndex*100}%)`;
+    renderDots();
+  }
+  let sliderTimer = setInterval(()=> goToSlide(slideIndex-1), 4000);
+  function resetSliderTimer(){ clearInterval(sliderTimer); sliderTimer = setInterval(()=> goToSlide(slideIndex-1), 4000); }
+
+  function openMenu(){ document.getElementById("sideMenu").classList.add("open"); document.getElementById("overlay").classList.add("show"); }
+  function closeMenu(){ document.getElementById("sideMenu").classList.remove("open"); document.getElementById("overlay").classList.remove("show"); }
+
+  document.getElementById("menuBtn").addEventListener("click", openMenu);
+  document.getElementById("overlay").addEventListener("click", closeMenu);
+  document.getElementById("brandBtn").addEventListener("click", ()=> navigate("home"));
+  document.getElementById("cartBtn").addEventListener("click", ()=> navigate("cart"));
+  document.querySelectorAll("[data-nav]").forEach(el=> el.addEventListener("click", ()=> navigate(el.getAttribute("data-nav"))));
+  document.getElementById("nextArrow").addEventListener("click", ()=>{ goToSlide(slideIndex-1); resetSliderTimer(); });
+  document.getElementById("prevArrow").addEventListener("click", ()=>{ goToSlide(slideIndex+1); resetSliderTimer(); });
+
+  document.addEventListener("click", function(e){
+    const detailBtn = e.target.closest("[data-detail]");
+    if(detailBtn){ openProduct(detailBtn.getAttribute("data-detail")); return; }
+    const qtyPlus = e.target.closest("[data-qty-plus]");
+    if(qtyPlus){ updateQty(qtyPlus.getAttribute("data-qty-plus"), 1); return; }
+    const qtyMinus = e.target.closest("[data-qty-minus]");
+    if(qtyMinus){ updateQty(qtyMinus.getAttribute("data-qty-minus"), -1); return; }
+    const removeBtn = e.target.closest("[data-remove]");
+    if(removeBtn){ removeFromCart(removeBtn.getAttribute("data-remove")); return; }
+  });
+
+  document.getElementById("searchInput").addEventListener("input", function(){ renderSearch(this.value); });
+
+  document.getElementById("pdBack").addEventListener("click", ()=>{
+    if(currentCategory){ navigate(currentCategory); } else { navigate("home"); }
+  });
+  document.getElementById("pdAddCart").addEventListener("click", ()=>{ if(currentProductId) addToCart(currentProductId, 1); });
+  document.getElementById("pdWhatsapp").addEventListener("click", ()=>{
+    const p = findProduct(currentProductId);
+    if(p) openWhatsapp(buildWhatsappProductMessage(p));
+  });
+
+  document.getElementById("goCheckout").addEventListener("click", ()=>{
+    if(getCart().length === 0) return;
+    selectedPayment = null;
+    document.querySelectorAll(".pay-option").forEach(o=>o.classList.remove("selected"));
+    document.querySelectorAll('input[name="pay"]').forEach(r=>r.checked=false);
+    renderOrderSummary();
+    showView("checkout");
+  });
+
+  document.querySelectorAll(".pay-option").forEach(opt=>{
+    opt.addEventListener("click", ()=>{
+      document.querySelectorAll(".pay-option").forEach(o=>o.classList.remove("selected"));
+      opt.classList.add("selected");
+      opt.querySelector('input[type="radio"]').checked = true;
+      selectedPayment = opt.getAttribute("data-value");
+      document.getElementById("payError").style.display = "none";
+      renderOrderSummary();
+    });
+  });
+
+  ["custName","custPhone","custAddress","custNotes"].forEach(id=>{
+    document.getElementById(id).addEventListener("input", renderOrderSummary);
+  });
+
+  document.getElementById("confirmOrder").addEventListener("click", async ()=>{
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+
+    if(!name || !phone || !address){ showToast("الرجاء تعبئة بيانات العميل كاملة"); return; }
+    if(!selectedPayment){ document.getElementById("payError").style.display = "block"; showToast("الرجاء اختيار طريقة دفع"); return; }
+    if(getCart().length === 0){ showToast("السلة فارغة"); return; }
+
+    const orderNo = generateOrderNumber();
+    const btn = document.getElementById("confirmOrder");
+    btn.disabled = true; btn.textContent = "جاري إرسال الطلب...";
+
+    await submitOrder(orderNo);
+    openWhatsapp(buildWhatsappOrderMessage(orderNo));
+
+    saveCart([]);
+    showToast("تم إرسال الطلب عبر واتساب");
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
+    document.getElementById("custAddress").value = "";
+    document.getElementById("custNotes").value = "";
+    btn.disabled = false; btn.textContent = "تأكيد الطلب";
+    navigate("home");
+  });
+
+  renderDots();
+  renderCartCount();
+  loadProducts();
+</script>
+</body>
+</html>
